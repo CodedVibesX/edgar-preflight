@@ -1,0 +1,147 @@
+============================================================================
+edgar-preflight DEMO OUTPUT  [TESTED -- captured from a real run]
+Generated: 2026-06-08 19:20:20 UTC
+Command  : python scripts/demo.py --oracle
+Data     : LIVE from SEC EDGAR (Apple 10-Q iXBRL; Corgi ETF Trust I NPORT-P x2)
+User-Agent: Lawrence Wolters lawrence.wolters10@gmail.com  (SEC-required)
+============================================================================
+
+########################################################################
+# SCENARIO 1: REAL Apple 10-Q (inline-XBRL) -- expect PASS
+########################################################################
+parsed 845 facts (756 numeric), 158 contexts, 6 units
+========================================================================
+EDGAR PREFLIGHT GATE
+  subject : https://www.sec.gov/Archives/edgar/data/320193/000032019326000013/aapl-20260328.htm
+  kind    : inline-XBRL
+========================================================================
+VERDICT : PASS   (0 error, 0 warn, 0 info)
+------------------------------------------------------------------------
+no findings.
+========================================================================
+
+running Arelle oracle (loads taxonomy from SEC; ~10-15s)...
+ARELLE ORACLE (independent XBRL validation)
+  scope          : core XBRL validation only (SEC EFM plugin not installed in this environment)
+  facts (arelle) : 845
+  facts (ours)   : 845  [MATCH]
+  substantive    : 0 message(s)
+  transform noise: 13 (arelle ixt registry version lag, not defects)
+  agreement      : AGREE -- both find no blocking issues
+
+########################################################################
+# SCENARIO 2: CONSTRUCTED iXBRL with seeded errors -- expect FAIL
+########################################################################
+========================================================================
+EDGAR PREFLIGHT GATE
+  subject : constructed-seeded-sample
+  kind    : inline-XBRL
+========================================================================
+VERDICT : FAIL   (6 error, 3 warn, 0 info)
+------------------------------------------------------------------------
+ERRORS (gate-blocking) (6):
+  - IX-001-dangling-unit [EFM 6.5.x (unit must be defined)]
+      numeric fact references unit 'usd_TYPO' which is not defined  concept=us-gaap:Revenues context=C_FUTURE
+  - IX-002-cik-mismatch [EFM 6.5.20]
+      dei:EntityCentralIndexKey=999 does not match filing CIK=1  concept=dei:EntityCentralIndexKey
+  - IX-003-doctype-mismatch [EFM 6.5.20]
+      dei:DocumentType='10-K' does not match filing form '10-Q'  concept=dei:DocumentType
+  - IX-005-future-context [DQC_0005]
+      context ends 2025-12-31, after DocumentPeriodEndDate 2025-09-30; non-exempt concepts: us-gaap:Revenues  context=C_FUTURE
+  - IX-006-negative-value [DQC_0015 (curated subset)]
+      value -1,000 is negative but concept is on the non-negative list  concept=us-gaap:Assets context=C1
+  - IX-007-accounting-equation [Accounting equation (A = L + E)]
+      Assets -1,000 != Liabilities+StockholdersEquity 900 (diff -1,900, tol 1)  concept=us-gaap:Assets context=C1
+
+WARNINGS (3):
+  - IX-008-unit-per-share [EFM 6.x unit consistency]
+      per-share concept uses unit 'usd' (measures=('iso4217:USD',)); expected a divide currency/shares unit  concept=us-gaap:EarningsPerShareBasic context=C_DUR
+  - IX-009-rate-out-of-range [us-gaap percentItemType (decimal, not percent)]
+      rate value 21.0 is outside the expected decimal range [-1, 1]; was it entered as a whole-number percent (21.0% -> 0.21)?  concept=us-gaap:EffectiveIncomeTaxRateContinuingOperations context=C_DUR
+  - IX-010-scale-anomaly [Scale plausibility vs filer history]
+      value -1,000 is 0.0x the historical median 1,000,000,000; possible scale (10^n) error  concept=us-gaap:Assets context=C1
+
+========================================================================
+
+########################################################################
+# SCENARIO: REAL Corgi N-PORT -- Founder-Led ETF (equity) -- expect PASS
+########################################################################
+registrant='Corgi ETF Trust I' series='Founder-Led ETF' holdings=51 net_assets=22,334,109.76
+========================================================================
+EDGAR PREFLIGHT GATE
+  subject : https://www.sec.gov/Archives/edgar/data/2078265/000089418926016740/primary_doc.xml
+  kind    : N-PORT
+========================================================================
+VERDICT : PASS   (0 error, 0 warn, 2 info)
+------------------------------------------------------------------------
+INFO (2):
+  - NP-002-pct-sum-ok [Form N-PORT Item C.2]
+      sum of holding pctVal = 100.0337% across 51 holdings (~100%)
+  - NP-003-value-reconciliation [Form N-PORT Item B.1 / C.1]
+      sum of holding valUSD = 22,341,646.26; total assets = 22,344,286.44; gap -2,640.18 (0.012% of net assets, tol 1.00%)
+
+========================================================================
+
+########################################################################
+# SCENARIO: REAL Corgi N-PORT -- Founder-Led 2x Daily ETF (leveraged/derivative) -- expect PASS + WARNINGs
+########################################################################
+registrant='Corgi ETF Trust I' series='Founder-Led 2x Daily ETF' holdings=2 net_assets=6,379,216.92
+========================================================================
+EDGAR PREFLIGHT GATE
+  subject : https://www.sec.gov/Archives/edgar/data/2078265/000089418926016739/primary_doc.xml
+  kind    : N-PORT
+========================================================================
+VERDICT : PASS   (0 error, 2 warn, 0 info)
+------------------------------------------------------------------------
+WARNINGS (2):
+  - NP-002-pct-sum-off [Form N-PORT Item C.2]
+      sum of holding pctVal = -0.4670%, more than 1.0% away from 100% across 2 holdings
+  - NP-003-value-reconciliation [Form N-PORT Item B.1 / C.1]
+      sum of holding valUSD = -29,793.90; total assets = 7,351,643.83; gap -7,381,437.73 (115.711% of net assets, tol 1.00%)
+
+========================================================================
+
+
+============================================================================
+PYTEST SUITE  [TESTED]   command: python -m pytest -v
+============================================================================
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-9.0.3, pluggy-1.6.0 -- /usr/bin/python3
+rootdir: /sessions/peaceful-jolly-knuth/mnt/outputs/edgar-preflight
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.13.0
+collecting ... collected 30 items
+
+tests/test_constructed_ixbrl.py::test_parser_basics PASSED               [  3%]
+tests/test_constructed_ixbrl.py::test_check1_dangling_unit PASSED        [  6%]
+tests/test_constructed_ixbrl.py::test_check2_cik_mismatch PASSED         [ 10%]
+tests/test_constructed_ixbrl.py::test_check3_doctype_mismatch PASSED     [ 13%]
+tests/test_constructed_ixbrl.py::test_check4_period_present PASSED       [ 16%]
+tests/test_constructed_ixbrl.py::test_check5_future_context PASSED       [ 20%]
+tests/test_constructed_ixbrl.py::test_check6_negative_nonnegative PASSED [ 23%]
+tests/test_constructed_ixbrl.py::test_check7_accounting_equation PASSED  [ 26%]
+tests/test_constructed_ixbrl.py::test_check8_unit_per_share PASSED       [ 30%]
+tests/test_constructed_ixbrl.py::test_check9_rate_out_of_range PASSED    [ 33%]
+tests/test_constructed_ixbrl.py::test_check10_scale_anomaly_with_history PASSED [ 36%]
+tests/test_constructed_ixbrl.py::test_check10_scale_no_history_is_info PASSED [ 40%]
+tests/test_constructed_ixbrl.py::test_gate_fails_on_seeded_errors PASSED [ 43%]
+tests/test_constructed_nport.py::test_parses PASSED                      [ 46%]
+tests/test_constructed_nport.py::test_np001_missing_header PASSED        [ 50%]
+tests/test_constructed_nport.py::test_np002_pct_sum_off PASSED           [ 53%]
+tests/test_constructed_nport.py::test_np003_reconciliation_runs PASSED   [ 56%]
+tests/test_constructed_nport.py::test_np004_missing_identifier PASSED    [ 60%]
+tests/test_constructed_nport.py::test_np005_negative_holding PASSED      [ 63%]
+tests/test_constructed_nport.py::test_gate_flags_errors PASSED           [ 66%]
+tests/test_real_apple_ixbrl.py::test_parses_expected_shape PASSED        [ 70%]
+tests/test_real_apple_ixbrl.py::test_dei_matches_filing PASSED           [ 73%]
+tests/test_real_apple_ixbrl.py::test_accounting_equation_ties PASSED     [ 76%]
+tests/test_real_apple_ixbrl.py::test_no_dangling_refs PASSED             [ 80%]
+tests/test_real_apple_ixbrl.py::test_gate_passes_on_real_filing PASSED   [ 83%]
+tests/test_real_corgi_nport.py::test_header_parsed PASSED                [ 86%]
+tests/test_real_corgi_nport.py::test_header_check_passes PASSED          [ 90%]
+tests/test_real_corgi_nport.py::test_pct_sum_near_100 PASSED             [ 93%]
+tests/test_real_corgi_nport.py::test_value_reconciliation_runs PASSED    [ 96%]
+tests/test_real_corgi_nport.py::test_no_negative_fund_totals PASSED      [100%]
+
+============================== 30 passed in 0.45s ==============================
