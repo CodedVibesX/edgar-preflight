@@ -194,11 +194,18 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[list[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     client = EdgarClient()
-    if args.nport:
-        return run_nport_target(args.target, client)
-    return run_ixbrl_target(
-        args.target, client, form_override=args.form, use_oracle=args.oracle
-    )
+    try:
+        if args.nport:
+            return run_nport_target(args.target, client)
+        return run_ixbrl_target(
+            args.target, client, form_override=args.form, use_oracle=args.oracle
+        )
+    except ValueError as exc:
+        # Bad user input (e.g. a target that is neither a CIK nor an EDGAR URL)
+        # is reported in one line, never a traceback. Checks already follow the
+        # report-not-raise contract; the CLI entry point honors it too.
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
