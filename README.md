@@ -113,7 +113,7 @@ message, rule_ref)` objects. `ERROR` fails the gate; `WARN` and `INFO` do not.
 | NP-002 | **Percentage sum** — sum of holding `pctVal` ~ 100% of net assets within tolerance | WARN/INFO | Form N-PORT Item C.2 |
 | NP-003 | **Value reconciliation** — sum of holding `valUSD` reconciles to total assets within tolerance | WARN/INFO | Form N-PORT Items B.1 / C.1 |
 | NP-004 | **Missing identifiers** — each holding carries at least one of LEI / CUSIP / ISIN | WARN | Form N-PORT Item C.1 |
-| NP-005 | **Negative values** — fund total/net assets non-negative; long, non-derivative holdings non-negative (derivatives and shorts excluded) | ERROR | Form N-PORT Items B.1 / C.1 |
+| NP-005 | **Negative values**: fund total/net assets non-negative; holdings explicitly marked Long (and non-derivative) non-negative. Derivatives, shorts, and holdings with a missing payoffProfile are exempt | ERROR | Form N-PORT Items B.1 / C.1 |
 
 Reference: [Form N-PORT](https://www.sec.gov/files/formn-port.pdf),
 [EDGAR Filer Manual](https://www.sec.gov/info/edgar/edmanuals.htm),
@@ -261,7 +261,10 @@ This is an honest preflight gate, not a full EFM/DQC validator. Specifically:
   schema.** They validate the fields and invariants that catch the common,
   costly errors (missing header fields, sums that don't reconcile, missing
   identifiers, invalid negatives). They are not a substitute for SEC schema
-  validation of the entire N-PORT taxonomy.
+  validation of the entire N-PORT taxonomy. One deliberate gap: NP-005 only
+  flags holdings explicitly marked Long, so a negative-value holding whose
+  payoffProfile is missing is skipped rather than flagged (a missing profile
+  is treated as not confidently long).
 
 - **Heuristic checks may have edge cases.** Unit-appropriateness (IX-008) and
   rate-range (IX-009) use concept-name heuristics tuned to avoid false positives;

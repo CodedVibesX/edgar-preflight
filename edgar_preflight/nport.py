@@ -293,11 +293,12 @@ def check_nport_identifiers(doc: NportDocument) -> list[Finding]:
 
 def check_nport_negative_values(doc: NportDocument) -> list[Finding]:
     """Fund-level total/net assets must be non-negative; flag negative holding
-    market values for long positions.
+    market values for positions explicitly marked Long.
 
     A long position's reported USD value should not be negative; short positions
     (payoffProfile = 'Short') legitimately carry negative values, so those are
-    excluded.
+    excluded. So are holdings with a missing or N/A payoffProfile; see the
+    comment below on why that exemption is deliberate.
     """
     findings: list[Finding] = []
     if doc.total_assets is not None and doc.total_assets < 0:
@@ -325,8 +326,12 @@ def check_nport_negative_values(doc: NportDocument) -> list[Finding]:
             continue
         # Derivatives (assetCat == DE / a derivativeInfo block) and explicit
         # short positions legitimately carry negative market values; a total
-        # return swap, for example, can be a net liability. Only a plain long
-        # cash security with a negative value is an error.
+        # return swap, for example, can be a net liability. A missing or N/A
+        # payoffProfile is exempted the same way, deliberately: without an
+        # explicit "Long" we are not confident the position is long, and a
+        # false ERROR that blocks a lawful filing costs more than a miss
+        # here. Net effect: only a holding explicitly marked Long can fire
+        # this check. Pinned by test_np005_missing_payoff_profile_is_exempt.
         if h.is_derivative:
             continue
         if (h.payoff_profile or "").strip().lower() in ("short", "n/a", ""):

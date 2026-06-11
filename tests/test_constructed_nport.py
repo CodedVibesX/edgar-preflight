@@ -56,6 +56,26 @@ def test_np005_negative_holding(doc):
     assert "NP-005-negative-holding-value" in _ids(findings)
 
 
+def test_np005_missing_payoff_profile_is_exempt():
+    """Pin the deliberate NP-005 exemption: a negative-value holding with NO
+    payoffProfile produces no finding (missing profile = not confidently
+    long). If this behavior ever changes it should be a conscious choice
+    that updates this test, not an accident."""
+    # Strip payoffProfile from the one negative holding. pctVal 0.5 is unique
+    # to Bad Long Co in the seeded fixture, so the surgery is unambiguous.
+    xml = SEEDED_NPORT.replace(
+        "<pctVal>0.5</pctVal>\n        <payoffProfile>Long</payoffProfile>",
+        "<pctVal>0.5</pctVal>",
+    )
+    assert xml != SEEDED_NPORT, "fixture anchor moved; fix the surgery above"
+    doc = nport.parse_nport(xml)
+    bad = next(h for h in doc.holdings if h.name == "Bad Long Co")
+    assert bad.value_usd == -5000.00
+    assert bad.payoff_profile is None
+    findings = nport.check_nport_negative_values(doc)
+    assert "NP-005-negative-holding-value" not in _ids(findings)
+
+
 def test_gate_flags_errors(doc):
     findings = nport.run_nport_checks(doc)
     result = run_gate(findings, filing_kind="N-PORT")
