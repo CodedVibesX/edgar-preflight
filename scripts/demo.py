@@ -3,7 +3,8 @@
 
 Runs four scenarios against live EDGAR data:
   1. Apple 10-Q inline-XBRL (expected PASS; balance sheet ties to the dollar).
-  2. A constructed iXBRL with seeded errors (expected FAIL; every check fires).
+  2. A constructed iXBRL with seeded errors (expected FAIL; 9 of 10 checks fire,
+     IX-004 stays clean by design).
   3. Corgi ETF Trust I "Founder-Led ETF" NPORT-P (expected PASS; ~100% / reconciles).
   4. Corgi ETF Trust I "Founder-Led 2x Daily ETF" NPORT-P (a leveraged/derivative
      fund; expected PASS with informative WARNINGs).

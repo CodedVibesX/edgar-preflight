@@ -1,4 +1,5 @@
-"""Constructed iXBRL with seeded errors: assert every inline-XBRL check fires.
+"""Constructed iXBRL with seeded errors: 9 of 10 checks fire on seeded violations;
+IX-004 is deliberately clean and asserted to report nothing.
 
 These tests are offline (no network) and deterministic.
 """
