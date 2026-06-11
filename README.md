@@ -216,8 +216,8 @@ real either way.
 ## Tests
 
 ```bash
-python -m pytest                 # all 31 tests (offline + network)
-python -m pytest -m "not network"  # 20 offline tests only
+python -m pytest                 # all 33 tests (offline + network)
+python -m pytest -m "not network"  # 22 offline tests only
 python -m pytest -m network        # 11 real-EDGAR tests
 ```
 
@@ -238,7 +238,7 @@ The repo ships with `.cache/` committed: recorded SEC responses, so the
 `network`-marked tests and the demo also run offline. Delete `.cache/` to
 force live fetches.
 
-Captured result: **31 passed** (see `DEMO_OUTPUT.txt`).
+Captured result: **33 passed** (see `DEMO_OUTPUT.txt`).
 
 ---
 

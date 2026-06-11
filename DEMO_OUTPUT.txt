@@ -1,6 +1,6 @@
 ============================================================================
 edgar-preflight DEMO OUTPUT  [TESTED -- captured from a real run]
-Generated: 2026-06-08 19:20:20 UTC
+Generated: 2026-06-11 04:45:13 UTC
 Command  : python scripts/demo.py --oracle
 Data     : LIVE from SEC EDGAR (Apple 10-Q iXBRL; Corgi ETF Trust I NPORT-P x2)
 User-Agent: Lawrence Wolters lawrence.wolters10@gmail.com  (SEC-required)
@@ -106,42 +106,44 @@ WARNINGS (2):
 PYTEST SUITE  [TESTED]   command: python -m pytest -v
 ============================================================================
 ============================= test session starts ==============================
-platform linux -- Python 3.10.12, pytest-9.0.3, pluggy-1.6.0 -- /usr/bin/python3
-rootdir: /sessions/peaceful-jolly-knuth/mnt/outputs/edgar-preflight
+platform linux -- Python 3.10.12, pytest-9.0.3, pluggy-1.6.0 -- /usr/bin/python
+rootdir: /tmp/work/edgar-preflight
 configfile: pytest.ini
 testpaths: tests
-plugins: anyio-4.13.0
-collecting ... collected 30 items
+collecting ... collected 33 items
 
 tests/test_constructed_ixbrl.py::test_parser_basics PASSED               [  3%]
 tests/test_constructed_ixbrl.py::test_check1_dangling_unit PASSED        [  6%]
-tests/test_constructed_ixbrl.py::test_check2_cik_mismatch PASSED         [ 10%]
-tests/test_constructed_ixbrl.py::test_check3_doctype_mismatch PASSED     [ 13%]
-tests/test_constructed_ixbrl.py::test_check4_period_present PASSED       [ 16%]
-tests/test_constructed_ixbrl.py::test_check5_future_context PASSED       [ 20%]
-tests/test_constructed_ixbrl.py::test_check6_negative_nonnegative PASSED [ 23%]
-tests/test_constructed_ixbrl.py::test_check7_accounting_equation PASSED  [ 26%]
+tests/test_constructed_ixbrl.py::test_check2_cik_mismatch PASSED         [  9%]
+tests/test_constructed_ixbrl.py::test_check2_cik_garbage_reports_instead_of_raising PASSED [ 12%]
+tests/test_constructed_ixbrl.py::test_check3_doctype_mismatch PASSED     [ 15%]
+tests/test_constructed_ixbrl.py::test_check4_period_present PASSED       [ 18%]
+tests/test_constructed_ixbrl.py::test_check5_future_context PASSED       [ 21%]
+tests/test_constructed_ixbrl.py::test_check6_negative_nonnegative PASSED [ 24%]
+tests/test_constructed_ixbrl.py::test_check7_accounting_equation PASSED  [ 27%]
 tests/test_constructed_ixbrl.py::test_check8_unit_per_share PASSED       [ 30%]
 tests/test_constructed_ixbrl.py::test_check9_rate_out_of_range PASSED    [ 33%]
 tests/test_constructed_ixbrl.py::test_check10_scale_anomaly_with_history PASSED [ 36%]
-tests/test_constructed_ixbrl.py::test_check10_scale_no_history_is_info PASSED [ 40%]
-tests/test_constructed_ixbrl.py::test_gate_fails_on_seeded_errors PASSED [ 43%]
-tests/test_constructed_nport.py::test_parses PASSED                      [ 46%]
-tests/test_constructed_nport.py::test_np001_missing_header PASSED        [ 50%]
-tests/test_constructed_nport.py::test_np002_pct_sum_off PASSED           [ 53%]
-tests/test_constructed_nport.py::test_np003_reconciliation_runs PASSED   [ 56%]
-tests/test_constructed_nport.py::test_np004_missing_identifier PASSED    [ 60%]
-tests/test_constructed_nport.py::test_np005_negative_holding PASSED      [ 63%]
+tests/test_constructed_ixbrl.py::test_check10_scale_no_history_is_info PASSED [ 39%]
+tests/test_constructed_ixbrl.py::test_gate_fails_on_seeded_errors PASSED [ 42%]
+tests/test_constructed_nport.py::test_parses PASSED                      [ 45%]
+tests/test_constructed_nport.py::test_np001_missing_header PASSED        [ 48%]
+tests/test_constructed_nport.py::test_np002_pct_sum_off PASSED           [ 51%]
+tests/test_constructed_nport.py::test_np003_reconciliation_runs PASSED   [ 54%]
+tests/test_constructed_nport.py::test_np004_missing_identifier PASSED    [ 57%]
+tests/test_constructed_nport.py::test_np005_negative_holding PASSED      [ 60%]
+tests/test_constructed_nport.py::test_np005_missing_payoff_profile_is_exempt PASSED [ 63%]
 tests/test_constructed_nport.py::test_gate_flags_errors PASSED           [ 66%]
-tests/test_real_apple_ixbrl.py::test_parses_expected_shape PASSED        [ 70%]
-tests/test_real_apple_ixbrl.py::test_dei_matches_filing PASSED           [ 73%]
-tests/test_real_apple_ixbrl.py::test_accounting_equation_ties PASSED     [ 76%]
-tests/test_real_apple_ixbrl.py::test_no_dangling_refs PASSED             [ 80%]
-tests/test_real_apple_ixbrl.py::test_gate_passes_on_real_filing PASSED   [ 83%]
-tests/test_real_corgi_nport.py::test_header_parsed PASSED                [ 86%]
-tests/test_real_corgi_nport.py::test_header_check_passes PASSED          [ 90%]
+tests/test_real_apple_ixbrl.py::test_parses_expected_shape PASSED        [ 69%]
+tests/test_real_apple_ixbrl.py::test_dei_matches_filing PASSED           [ 72%]
+tests/test_real_apple_ixbrl.py::test_accounting_equation_ties PASSED     [ 75%]
+tests/test_real_apple_ixbrl.py::test_no_dangling_refs PASSED             [ 78%]
+tests/test_real_apple_ixbrl.py::test_gate_passes_on_real_filing PASSED   [ 81%]
+tests/test_real_corgi_nport.py::test_header_parsed PASSED                [ 84%]
+tests/test_real_corgi_nport.py::test_header_check_passes PASSED          [ 87%]
+tests/test_real_corgi_nport.py::test_real_security_identifier_parsed PASSED [ 90%]
 tests/test_real_corgi_nport.py::test_pct_sum_near_100 PASSED             [ 93%]
 tests/test_real_corgi_nport.py::test_value_reconciliation_runs PASSED    [ 96%]
 tests/test_real_corgi_nport.py::test_no_negative_fund_totals PASSED      [100%]
 
-============================== 30 passed in 0.45s ==============================
+============================== 33 passed in 0.20s ==============================
