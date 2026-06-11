@@ -7,7 +7,7 @@ These tests pin the ACTUAL parsed values of a specific live accession (the
 Founder-Led equity ETF NPORT-P, accession 0000894189-26-016740, period
 2026-03-31) -- real reconciliation numbers and a real parsed security
 identifier -- not merely that a check produced output. Float comparisons use
-tolerances so they stay robust to insignificant rounding differences while
+tolerances so they stay stable across insignificant rounding differences while
 still catching a regression that changes the numbers materially.
 """
 from __future__ import annotations

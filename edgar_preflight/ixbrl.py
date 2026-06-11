@@ -7,7 +7,7 @@ Extends the original tested ``parse_ixbrl.py`` (lxml-only fact extractor) with:
   * ``nonNumeric`` facts (DEI text values, document dates) with ixt date
     transforms applied,
   * scale / sign / format handling for ``nonFraction`` numeric facts,
-  * robustness to em-dash / nil / unknown-transform cells (return ``None``,
+  * tolerance for em-dash / nil / unknown-transform cells (return ``None``,
     never crash).
 
 Arelle implements the full XBRL specification and the complete ixt transform
