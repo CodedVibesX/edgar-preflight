@@ -26,8 +26,6 @@ caller gets a clear, structured "unavailable" result instead of an ImportError.
 """
 from __future__ import annotations
 
-import io
-import logging
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -75,10 +73,6 @@ def run_arelle_oracle(
         from arelle import Cntlr  # noqa: PLC0415  (guarded optional import)
     except Exception as exc:  # pragma: no cover - depends on environment
         return OracleResult(available=False, note=f"Arelle not importable: {exc}")
-
-    log_buffer = io.StringIO()
-    handler = logging.StreamHandler(log_buffer)
-    handler.setLevel(logging.INFO)
 
     try:
         ctrl = Cntlr.Cntlr(logFileName="logToBuffer")
