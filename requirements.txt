@@ -1,0 +1,20 @@
+# edgar-preflight runtime + dev dependencies.
+# Pinned to versions verified working in the build sandbox (Python 3.10).
+
+# Core: inline-XBRL and N-PORT XML parsing.
+lxml==6.0.2
+
+# Tests.
+pytest==9.0.3
+
+# Optional independent validation oracle (edgar_preflight/arelle_oracle.py).
+# Arelle is the reference open-source XBRL processor. The SEC EFM plugin
+# (EdgarRenderer) is NOT bundled with this release; the oracle therefore runs
+# core XBRL validation only. Install separately for full EFM/DQC coverage.
+# Verified: this pin installs and imports cleanly on Python 3.10 --
+#   importlib.metadata.version('arelle-release') == '2.41.4'
+#   and arelle.Version.version == '2.41.4'.
+arelle-release==2.41.4
+
+# Note: the standard library (urllib) is used for HTTP, so no 'requests'
+# dependency. python-xbrl is intentionally NOT used (it is broken on Py3.10).

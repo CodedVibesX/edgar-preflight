@@ -1,0 +1,11 @@
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+pytest-cache-files-*/
+.venv/
+venv/
+
+# NOTE: .cache/ (recorded SEC responses) is deliberately committed, not
+# ignored, so the demo and the network-marked tests also run offline.
