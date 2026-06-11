@@ -26,9 +26,10 @@ IX_NS = "http://www.xbrl.org/2013/inlineXBRL"
 XBRLI_NS = "http://www.xbrl.org/2003/instance"
 XBRLDI_NS = "http://xbrl.org/2006/xbrldi"
 
-# Cells that mean "no value" in a rendered filing (incl. em-dash / en-dash /
-# minus-sign glyphs filers use for zero/empty table cells).
-_NIL_CELLS = {"", "-", "—", "–", "−", " ", "n/a", "N/A"}
+# Cells that mean "no value" in a rendered filing: empty, ASCII hyphen, and
+# the em-dash / en-dash / minus-sign / no-break-space glyphs filers use for
+# zero or empty table cells. Written as escapes so every glyph is visible.
+_NIL_CELLS = {"", "-", "\u2014", "\u2013", "\u2212", "\u00a0", "n/a", "N/A"}
 
 _MONTHS = {
     "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
@@ -162,7 +163,7 @@ def _apply_numeric_format(text: Optional[str], fmt: Optional[str]) -> Optional[s
     if "comma-decimal" in key or "commadecimal" in key:  # European 1.234,56
         return s.replace(".", "").replace(",", ".")
     # num-dot-decimal and default: strip thousands separators / spaces.
-    return s.replace(",", "").replace(" ", "").replace(" ", "")
+    return s.replace(",", "").replace(" ", "").replace("\u00a0", "")
 
 
 def _apply_text_format(text: Optional[str], fmt: Optional[str]) -> Optional[str]:
