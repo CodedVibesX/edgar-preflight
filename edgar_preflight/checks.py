@@ -100,13 +100,30 @@ def check_dei_cik(doc: IxbrlDocument, filing_cik: Optional[int]) -> list[Finding
                 rule_ref="EFM 6.5.20",
             )
         ]
-    if int(reported) != int(filing_cik):
+    try:
+        reported_cik = int(reported)
+    except ValueError:
+        # A non-numeric EntityCentralIndexKey is bad filing data, and the
+        # module contract is that checks report bad filing data, never raise.
+        return [
+            Finding(
+                id="IX-002-cik-unparseable",
+                severity=Severity.ERROR,
+                message=(
+                    f"dei:EntityCentralIndexKey='{reported}' is not a parseable "
+                    "CIK integer"
+                ),
+                concept="dei:EntityCentralIndexKey",
+                rule_ref="EFM 6.5.20",
+            )
+        ]
+    if reported_cik != int(filing_cik):
         return [
             Finding(
                 id="IX-002-cik-mismatch",
                 severity=Severity.ERROR,
                 message=(
-                    f"dei:EntityCentralIndexKey={int(reported)} does not match filing "
+                    f"dei:EntityCentralIndexKey={reported_cik} does not match filing "
                     f"CIK={int(filing_cik)}"
                 ),
                 concept="dei:EntityCentralIndexKey",

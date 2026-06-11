@@ -45,6 +45,16 @@ def test_check2_cik_mismatch(doc):
     assert "IX-002-cik-mismatch" in ids
 
 
+def test_check2_cik_garbage_reports_instead_of_raising():
+    # A filing can carry a non-numeric EntityCentralIndexKey. The module
+    # contract is that checks report bad filing data, never raise on it, so
+    # this must come back as an ERROR finding, not a ValueError.
+    garbage_doc = parse_ixbrl(SEEDED_IXBRL.replace("0000000999", "not-a-number"))
+    findings = checks.check_dei_cik(garbage_doc, FILING_CIK)
+    assert _ids(findings) == {"IX-002-cik-unparseable"}
+    assert all(f.severity is Severity.ERROR for f in findings)
+
+
 def test_check3_doctype_mismatch(doc):
     ids = _ids(checks.check_document_type(doc, FILING_FORM))
     assert "IX-003-doctype-mismatch" in ids
